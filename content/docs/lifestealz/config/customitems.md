@@ -1,45 +1,28 @@
 ---
 title: Custom Items
-description: Learn how to create and modify custom items for LifeStealZ.
+description: Change hearts, revive beacons and their recipes, or create your own items
 icon: Gem
 ---
 
-:::warning
-If you want to delete the custom item with the ID `defaultheart`, you will have to change the `heartItem` settings in the `config.yml` file to another item ID.
-:::
+All items are in the `items.yml`. By default, there are two: the heart (`defaultheart`) and the revive beacon (`revive`). Edit them or add as many as you want, then run `/lsz reload`.
 
-You can find all the custom items in the `items.yml` file. Here you can add as many items as you want. Each item follows this pattern.&#x20;
-
-If you remove an item setting, the default value will be applied.
+Each item starts with its ID. You need the ID for commands, permissions and recipes. It can only contain letters, digits, `_` and `-`.
 
 ```yaml title="items.yml"
-itemId: # <- This is the item id that can be used in recipes and for permissions
+defaultheart:
   name: "&cHeart"
   lore:
     - "&7Rightclick to use"
-    - "This would be a second line"
   material: "NETHER_STAR"
   enchanted: false
+  customModelId: 0
+  texture: "hardcore_heart"
   customItemType: "heart"
-  # --- Heart Item Settings --- (only relevant if customItemType is "heart")
   customHeartValue: 1
   minHearts: 0
   maxHearts: -1
-  # --- End of Heart Item Settings ---
-  # --- Revive Beacon Settings --- (only relevant if customItemType is "revivebeacon")
-  reviveTime: 30
-  allowBreakingBeaconWhileReviving: true
-  decoyMaterial: "RED_STAINED_GLASS"
-  showEnchantParticles: true
-  showLaser: true
-  innerLaserMaterial: "RED_GLAZED_TERRACOTTA"
-  outerLaserMaterial: "RED_STAINED_GLASS"
-  showParticleRing: true
-  particleColor: "RED"
-  # --- End of Revive Beacon Settings ---
   requirePermission: false
   craftable: true
-  whitelistedWorlds: []
   recipes:
     1:
       rowOne:
@@ -56,6 +39,7 @@ itemId: # <- This is the item id that can be used in recipes and for permissions
         - "DIAMOND_BLOCK"
   invulnerable: false
   despawnable: true
+  whitelistedWorlds: []
   sound:
     enabled: true
     sound: ENTITY_PLAYER_LEVELUP
@@ -63,95 +47,234 @@ itemId: # <- This is the item id that can be used in recipes and for permissions
     pitch: 1.0
 ```
 
-### General item properties:
+To get an item, use `/lsz giveitem <player> <id>`.
 
-- Replace `itemId` with an id for your item (only letters recommended), that will be used for permissions and commands.
-- `name` refers to the name of the item ([Formatting rules](messages.md#formatting) apply here)
-- `lore` is a list lines, that will be displayed as the item description. You can use `" "` for an empty line and the general [formatting rules](messages.md#formatting). You can add as many lines as you want.
-- `material` refers to the type of the item (e.g. Nether Star, Stick, Diamond Pickaxe). You can use any material from [this list](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html).
-- `enchanted`: Set this to `true` if you item should have an enchant glint.
-- If `invulnerable` is set to `true`, the item will not be destroyed by fire lava, explosions, cacti etc.
-- If `despawnable` is set to `false`, the item will not despawn after laying on the floor for more than 5 minutes.
-- if `whitelistedWorlds` is set to `[]`, the item can be used anywhere. If you provide a list of worlds, it can only be used in those worlds.
+:::warning[Changing existing items]
+Items that players already have keep their old name, description and heart value. If you change an item, old ones can still be used, but they don't stack with new ones and may not work as an ingredient in recipes anymore.
 
-### Custom Textures
+If you remove an item from the file, the ones players have can't be used anymore. Before you remove `defaultheart`, set other items in [`heartItems`](index.md#heart-items).
+:::
 
-Every item in LifeStealZ has a `minecraft:custom_model_data` property of `lifestealz_itemId`.
+## Item types
 
-If you don't want to make your own texturepack, you can use the [Official LifeStealZ Resourcepack](https://modrinth.com/resourcepack/lifestealzpack) or use it as a template for your own.
+`customItemType` decides what an item does:
 
-[Official LifeStealZ Resourcepack on Modrinth](https://modrinth.com/resourcepack/lifestealzpack)
+| Type           | What it does                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| `heart`        | Gives hearts when right-clicked                                                                         |
+| `revivebeacon` | Can be placed to revive a player after some time. Always looks like a beacon without the resource pack. |
+| `revive`       | Revives a player instantly when right-clicked                                                           |
+| `none`         | Behaves like its material, for example as a special crafting ingredient. This is the default.           |
+| `non-usable`   | Like `none`, but can't be used with a right-click. An ender pearl can't be thrown, for example.         |
 
-### Crafting
+## Appearance
 
-If you want your item to be craftable in a crafting table, you can set `craftable` to `true`.
+| Option          | Description                                                                                                          | Default       |
+| --------------- | -------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `name`          | The item's name. You can use [colors and formatting](messages.md#formatting).                                        | The ID        |
+| `lore`          | The lines below the name, with the same formatting.                                                                  | None          |
+| `material`      | The [material](https://jd.papermc.io/paper/org/bukkit/Material.html) of the item.                                    | `NETHER_STAR` |
+| `enchanted`     | Makes the item glow like an enchanted one.                                                                           | `false`       |
+| `texture`       | The texture used with the [resource pack](resourcepack.md).                                                          | `none`        |
+| `customModelId` | A custom model data number for your own resource pack. See [Using your own pack](resourcepack.md#custom-model-data). | `0`           |
 
-You can add as many recipes as you want, by adding another recipe id (like the `1`in the example) with three rows each.
+## Heart items
 
-Every recipe has a `rowOne`, `rowTwo` and `rowThree` representing the first three rows in the crafting table. Each row has a list of three [Materials](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html), that represent the three items in that crafting table row. Instead of a Material, you can also use:
+These options only matter for the type `heart`:
 
-- `AIR`or `empty`for an empty slot in the crafting grid
-- the id of another custom item (e.g. `defaultheart`)&#x20;
-- block or item tags by putting a `#` in front of the tag (e.g. `#logs` or `#wool`)
+| Option             | Description                                                               | Default |
+| ------------------ | ------------------------------------------------------------------------- | ------- |
+| `customHeartValue` | How many hearts the item gives. At least `1`.                             | `1`     |
+| `minHearts`        | Only players with at least this many hearts can use it.                   | `0`     |
+| `maxHearts`        | Only players with fewer hearts than this can use it. `-1` means no limit. | `-1`    |
+
+The player's own [heart limit](../guide/hearts#heart-limit) always applies as well.
+
+## Revive beacons
+
+These options only matter for the type `revivebeacon`:
+
+| Option                             | Description                                                                                               | Default                 |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `reviveTime`                       | How many seconds a revive takes.                                                                          | `30`                    |
+| `allowBreakingBeaconWhileReviving` | Players can break the beacon during a revive, which cancels it.                                           | `true`                  |
+| `decoyMaterial`                    | The block shown around the beacon. `AIR` for none.                                                        | `RED_STAINED_GLASS`     |
+| `showEnchantParticles`             | Shows enchantment particles around the beacon.                                                            | `true`                  |
+| `showLaser`                        | Shoots a laser into the sky during a revive.                                                              | `true`                  |
+| `innerLaserMaterial`               | The block used for the inner part of the laser.                                                           | `RED_GLAZED_TERRACOTTA` |
+| `outerLaserMaterial`               | The block used for the outer part of the laser. Use a transparent one, so that the inner part is visible. | `RED_STAINED_GLASS`     |
+| `showParticleRing`                 | Shows a ring of particles around the beacon during a revive.                                              | `true`                  |
+| `particleColor`                    | The color of the ring: `WHITE`, `GRAY`, `RED`, `ORANGE`, `YELLOW`, `GREEN`, `BLUE`, `PURPLE` or `PINK`    | `RED`                   |
+
+## Recipes
+
+An item can have any number of recipes. Give each one its own ID, like `1` and `2`. If `craftable` is `false`, the item can't be crafted.
+
+Every recipe has three rows with three ingredients each, from left to right:
 
 ::::tabs
 :::tab[Recipe]
 
 ```yaml
 recipes:
+  1:
+    rowOne:
+      - "GOLD_BLOCK"
+      - "GOLD_BLOCK"
+      - "GOLD_BLOCK"
+    rowTwo:
+      - "OBSIDIAN"
+      - "NETHER_STAR"
+      - "OBSIDIAN"
+    rowThree:
+      - "DIAMOND_BLOCK"
+      - "DIAMOND_BLOCK"
+      - "DIAMOND_BLOCK"
+```
+
+:::
+:::tab[Crafting Table]
+
+![The recipe in a crafting table: three gold blocks, a nether star between two obsidian, and three diamond blocks](/img/recipe_example.png)
+
+:::
+::::
+
+| Ingredient        | Example         | Meaning                                                                                              |
+| ----------------- | --------------- | ---------------------------------------------------------------------------------------------------- |
+| A material        | `DIAMOND_BLOCK` | This [material](https://jd.papermc.io/paper/org/bukkit/Material.html)                                |
+| The ID of an item | `defaultheart`  | This custom item from the `items.yml`                                                                |
+| `#` and a tag     | `#logs`         | Anything in this [block or item tag](https://minecraft.wiki/w/Tag#Java_Edition), for example any log |
+| `AIR` or `empty`  | `AIR`           | An empty slot                                                                                        |
+
+Players can look up recipes in game with [`/lsz recipe <id>`](../commands/lifestealz#lifestealz-recipe).
+
+:::note
+Custom items only work in recipes that ask for them. For example, a heart can't be used as a nether star to craft a normal beacon. The crafter block can't craft with custom items.
+:::
+
+## Restrictions
+
+| Option              | Description                                                                                         | Default |
+| ------------------- | --------------------------------------------------------------------------------------------------- | ------- |
+| `requirePermission` | Players need the permission `lifestealz.item.<id>` to use the item, or `lifestealz.item.*` for all. | `false` |
+| `whitelistedWorlds` | The names of the worlds where the item can be used. `[]` means everywhere.                          | `[]`    |
+
+For revive beacons, both apply to placing them. These options have no effect on the types `none` and `non-usable`.
+
+## Dropped items
+
+| Option         | Description                                                                                        | Default |
+| -------------- | -------------------------------------------------------------------------------------------------- | ------- |
+| `invulnerable` | The dropped item can't be destroyed, for example by lava, explosions or cacti.                     | `false` |
+| `despawnable`  | The dropped item disappears after 5 minutes, like any other. Set it to `false` to keep it forever. | `true`  |
+
+## Sound
+
+The sound a heart makes when it is used. You can use any [sound](https://jd.papermc.io/paper/org/bukkit/Sound.html), written like `ENTITY_PLAYER_LEVELUP` or `entity.player.levelup`.
+
+```yaml
+sound:
+  enabled: true
+  sound: ENTITY_PLAYER_LEVELUP
+  volume: 1.0
+  pitch: 1.0
+```
+
+## Examples
+
+Add these to the end of your `items.yml`. The recipes are only suggestions.
+
+::::tabs
+:::tab[Golden heart]
+
+A heart worth 5 hearts, crafted from other hearts.
+
+```yaml
+goldenheart:
+  name: "&6Golden Heart"
+  lore:
+    - "&7Gives you &65 hearts"
+  material: "NETHER_STAR"
+  texture: "golden_heart"
+  customItemType: "heart"
+  customHeartValue: 5
+  recipes:
     1:
       rowOne:
         - "GOLD_BLOCK"
-        - "GOLD_BLOCK"
+        - "defaultheart"
         - "GOLD_BLOCK"
       rowTwo:
-        - "OBSIDIAN"
-        - "NETHER_STAR"
-        - "OBSIDIAN"
+        - "defaultheart"
+        - "defaultheart"
+        - "defaultheart"
+      rowThree:
+        - "GOLD_BLOCK"
+        - "defaultheart"
+        - "GOLD_BLOCK"
+```
+
+:::
+:::tab[Comeback heart]
+
+A cheap heart that only works for players with fewer than 5 hearts.
+
+```yaml
+comebackheart:
+  name: "&5Comeback Heart"
+  lore:
+    - "&7Only works below 5 hearts"
+  material: "FERMENTED_SPIDER_EYE"
+  texture: "broken_heart"
+  customItemType: "heart"
+  customHeartValue: 1
+  maxHearts: 5
+  recipes:
+    1:
+      rowOne:
+        - "AIR"
+        - "GOLD_BLOCK"
+        - "AIR"
+      rowTwo:
+        - "GOLD_BLOCK"
+        - "GOLDEN_APPLE"
+        - "GOLD_BLOCK"
+      rowThree:
+        - "AIR"
+        - "GOLD_BLOCK"
+        - "AIR"
+```
+
+:::
+:::tab[Revive crystal]
+
+Revives a player instantly, without placing a beacon.
+
+```yaml
+revivecrystal:
+  name: "&dRevive Crystal"
+  lore:
+    - "&7Rightclick to revive a player"
+  material: "AMETHYST_SHARD"
+  enchanted: true
+  texture: "revive_crystal"
+  customItemType: "revive"
+  recipes:
+    1:
+      rowOne:
+        - "DIAMOND_BLOCK"
+        - "defaultheart"
+        - "DIAMOND_BLOCK"
+      rowTwo:
+        - "defaultheart"
+        - "TOTEM_OF_UNDYING"
+        - "defaultheart"
       rowThree:
         - "DIAMOND_BLOCK"
-        - "DIAMOND_BLOCK"
+        - "defaultheart"
         - "DIAMOND_BLOCK"
 ```
 
 :::
-
-:::tab[Crafting Table]
-![Recipe](/img/recipe_example.png)
-:::
 ::::
-
-### Custom Item Behavior
-
-- `requirePermission`: If this is set to true, players will need to have the `lifestealz.item.itemid` permission, where `itemid` is the ID of your item.
-- `customItemType` can be either `none`, `heart` or `revive`.
-    - `none`: This item will have no special functionality and can be used in other LifeStealZ crafting recipes for example.
-    - `heart`: This item will grant the user one or multiple hearts (see further config options in this category)
-    - `revive`: This will make the item act as revive item. Players can right click with this item to instantly revive eliminated players.
-    - `revivebeacon`: This will make the item a revive beacon. Revive beacons can be placed down to revive a player. You can configure how long it takes to revive a player and if the process can be canceled by destorying the beacon.
-
-### Heart Settings
-
-These settings are only relevant if `customItemType` is set to `heart`.
-
-- `customHeartValue`: Here you can set how many hearts a user should get when using this item
-- `minHearts`: Here you can set the minimum amount of hearts a user needs to already have to be able to use this item.
-- `maxHearts`: Here you can set the maximum amount of hearts a user can have to be able to use this item. Setting it to -1 will disable this.
-
-### Revive Beacon Settings
-
-These settings are only relevant if `customItemType` is set to `revivebeacon`.
-
-- `reviveTime`: The time in seconds it takes to revive a player.
-- `allowBreakingBeaconWhileReviving`: Wether or not you can interrupt the revive process by destroying the revive beacon.
-- `decoyMaterial`: The [Material](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html), that should be around the beacon block.
-- `showEnchantParticles`: Whether or not enchant particles should spawn around the revive beacon.
-- `showLaser`: Wether or not the revive beacon should fire a laser in the air while reviving a player.
-- `innerLaserMaterial`: The [Material](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html) of the inner part of the laser.
-- `outerLaserMaterial`: The [Material](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html) of the outer part of the laser. (Recommended to be a semi-transparent material)
-- `showParticleRing`: Wether or not to show a particle ring around the revive beacon while reviving a player.
-- `particleColor`: The color of the particle ring. Possible values: `WHITE`, `GRAY`, `RED`, `ORANGE`, `YELLOW`, `GREEN`, `BLUE`, `PURPLE`, `PINK`
-
-### Custom Sound
-
-If you want your to customize the sound your heart item makes when consuming it, you can refer to the `sound` section. You can use any sound from [this list](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Sound.html) as well as setting the volume and pitch. If you want, you can also disable the sound completely.

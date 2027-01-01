@@ -48,7 +48,7 @@ A lightweight framework for Paper plugins: annotate your commands, listeners and
 :::
 ::::
 
-Several plugins also have a developer API, such as the [LifeStealZ API](/lifestealz/dev/usinglszapi), and JavaDocs linked from their overview pages.
+Some plugins also have a developer API. You can find their JavaDocs on the overview pages.
 
 ## Get involved
 

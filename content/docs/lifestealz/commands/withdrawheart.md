@@ -1,43 +1,44 @@
 ---
 title: /withdrawheart
-description: Turn your max hearts into heart items
+description: Turn your hearts into items
 icon: HeartMinus
 ---
-
-Removes max hearts from you and gives you the same number of heart items, which you can trade, store or give to other players.
 
 ```plaintext
 /withdrawheart [amount] [confirm]
 ```
 
-| Argument    | Description                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| `[amount]`  | How many hearts to withdraw. Defaults to `1`.                                               |
-| `[confirm]` | Withdraw even if it would eliminate you. Only works if `allowDyingFromWithdraw` is enabled. |
+Removes hearts from you and gives you the same number of heart items to trade, store or give away. Can only be used by players.
 
-## Examples
+| Argument    | Description                                                                 |
+| ----------- | --------------------------------------------------------------------------- |
+| `[amount]`  | How many hearts to withdraw. Defaults to `1`.                               |
+| `[confirm]` | Add `confirm` after the amount to withdraw hearts even if it eliminates you |
 
-```plaintext
+```plaintext title="Examples"
 /withdrawheart
 /withdrawheart 3
 /withdrawheart 5 confirm
 ```
 
-## Limitations
+## Withdrawing your last hearts
 
-The withdrawal is refused if:
+If you would have no hearts left, you have to add `confirm`. You are then [eliminated](../guide/elimination), and your inventory and the withdrawn hearts are dropped where you stand.
 
-- You would have fewer than `minWithdrawHearts` hearts left.
-- You don't have enough free inventory space for the heart items.
-- You are in your grace period and `gracePeriod.allowWithdraw` is disabled.
-- Withdrawing would eliminate you and you didn't add `confirm`.
+To forbid this, set `withdraw.allowElimination` to `false`. It is never possible with the elimination mode `RESPAWN`.
 
-:::warning
-Withdrawing with `confirm` sets your hearts to `0`. You are eliminated and kicked, and all your remaining hearts are dropped as heart items into your inventory.
-:::
+## When it doesn't work
+
+You can't withdraw hearts if:
+
+- you would have fewer hearts left than `withdraw.minRemainingHearts`
+- the heart items don't fit into your inventory
+- you are in a [grace period](../guide/graceperiods) and `withdraw.duringGracePeriod` is off
+
+These options are in the [`config.yml`](../config/index.md#withdrawing-hearts).
 
 ## Permission
 
-| Permission            | Default |
-| --------------------- | ------- |
-| `lifestealz.withdraw` | true    |
+| Permission            | Default  |
+| --------------------- | -------- |
+| `lifestealz.withdraw` | Everyone |
