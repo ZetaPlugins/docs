@@ -22,10 +22,6 @@ Cookie Clicker in Minecraft, with upgrades, prestige, achievements and a top lis
 :::card{href="/timberz" title="TimberZ" logo="/img/tz.svg"}
 Cut down whole trees by breaking a single log.
 :::
-
-:::card{href="/wyg" title="What'd Ya Got" logo="/img/wyg.svg"}
-Show off your items in chat with a hoverable preview.
-:::
 ::::
 
 ## Server essentials
