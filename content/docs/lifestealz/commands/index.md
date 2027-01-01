@@ -1,56 +1,46 @@
 ---
 title: All Commands
-description: Quick reference of every LifeStealZ command and its permission
+description: Every LifeStealZ command and permission at a glance
 icon: List
 ---
 
-This page lists every LifeStealZ command at a glance. Click a command to see its arguments, examples and details.
-
-## Reading the syntax
-
-| Notation   | Meaning                                    |
-| ---------- | ------------------------------------------ |
-| `<arg>`    | Required argument                          |
-| `[arg]`    | Optional argument                          |
-| `<a \| b>` | Choose exactly one of the listed options   |
-| `+`        | Targets all **online** players             |
-| `*`        | Targets all online **and offline** players |
+Click a command to see its arguments, examples and details. `/lsz` is short for `/lifestealz` and works everywhere.
 
 ## Player commands
 
-These commands are available to every player by default.
+Everyone can use these commands by default.
 
 | Command                                       | Description                               | Permission               |
 | --------------------------------------------- | ----------------------------------------- | ------------------------ |
-| [`/hearts`](hearts)                           | Show how many hearts you or a player have | `lifestealz.viewhearts`  |
-| [`/withdrawheart`](withdrawheart)             | Turn your max hearts into heart items     | `lifestealz.withdraw`    |
-| [`/lsz help`](lifestealz#lifestealz-help)     | Show the in-game help                     | `lifestealz.help`        |
+| [`/hearts`](hearts)                           | Show how many hearts you have             | `lifestealz.viewhearts`  |
+| [`/withdrawheart`](withdrawheart)             | Turn your hearts into items               | `lifestealz.withdraw`    |
 | [`/lsz recipe`](lifestealz#lifestealz-recipe) | View the crafting recipe of a custom item | `lifestealz.viewrecipes` |
+| [`/lsz help`](lifestealz#lifestealz-help)     | List the commands you can use             | `lifestealz.help`        |
 
 ## Admin commands
 
-These commands are only available to operators by default.
+Only operators can use these commands by default.
 
-| Command                                                 | Description                                  | Permission                     |
-| ------------------------------------------------------- | -------------------------------------------- | ------------------------------ |
-| [`/eliminate`](eliminate)                               | Eliminate a player instantly                 | `lifestealz.admin.eliminate`   |
-| [`/revive`](revive)                                     | Revive an eliminated player                  | `lifestealz.admin.revive`      |
-| [`/lsz reload`](lifestealz#lifestealz-reload)           | Reload the config files                      | `lifestealz.admin.reload`      |
-| [`/lsz hearts`](lifestealz#lifestealz-hearts)           | Change or view a player's hearts             | `lifestealz.admin.setlife`     |
-| [`/lsz giveItem`](lifestealz#lifestealz-giveitem)       | Give a custom item to a player               | `lifestealz.admin.giveitem`    |
-| [`/lsz graceperiod`](lifestealz#lifestealz-graceperiod) | Skip or restart a player's grace period      | `lifestealz.admin.graceperiod` |
-| [`/lsz checkbypass`](lifestealz#lifestealz-checkbypass) | Check whether a player has heart-loss bypass | `lifestealz.admin.bypasscheck` |
-| [`/lsz data`](lifestealz#lifestealz-data)               | Import or export all player data             | `lifestealz.managedata`        |
-| [`/lsz debug`](lifestealz#lifestealz-debug)             | Create a debug report for support            | `lifestealz.admin.debug`       |
-
-`/lsz` is a shorthand for `/lifestealz` and works everywhere.
+| Command                                                 | Description                                 | Permission                     |
+| ------------------------------------------------------- | ------------------------------------------- | ------------------------------ |
+| [`/lsz hearts`](lifestealz#lifestealz-hearts)           | View or change a player's hearts            | `lifestealz.admin.setlife`     |
+| [`/lsz giveitem`](lifestealz#lifestealz-giveitem)       | Give custom items to players                | `lifestealz.admin.giveitem`    |
+| [`/lsz revive`](lifestealz#lifestealz-revive)           | Revive an eliminated player                 | `lifestealz.admin.revive`      |
+| [`/lsz eliminate`](lifestealz#lifestealz-eliminate)     | Eliminate a player                          | `lifestealz.admin.eliminate`   |
+| [`/lsz graceperiod`](lifestealz#lifestealz-graceperiod) | Manage grace periods                        | `lifestealz.admin.graceperiod` |
+| [`/lsz checkbypass`](lifestealz#lifestealz-checkbypass) | Check if a player's hearts are protected    | `lifestealz.admin.bypasscheck` |
+| [`/lsz data`](lifestealz#lifestealz-data)               | Import or export all player data            | `lifestealz.managedata`        |
+| [`/lsz debug`](lifestealz#lifestealz-debug)             | Create a debug report for support           | `lifestealz.admin.debug`       |
+| [`/lsz reload`](lifestealz#lifestealz-reload)           | Reload the config, items and language files | `lifestealz.admin.reload`      |
 
 ## Other permissions
 
-These permissions don't unlock a command on their own, but change how commands and the plugin behave.
+These permissions don't unlock a command, but change what players can do.
 
-| Permission                     | Description                                                                 | Default |
-| ------------------------------ | --------------------------------------------------------------------------- | ------- |
-| `lifestealz.bypassrevivelimit` | Allows using `bypass` with [`/revive`](revive) to ignore the revive limit   | op      |
-| `lifestealz.revive`            | Allows reviving players with a revive crystal                               | true    |
-| `lifestealz.bypass`            | The player doesn't lose hearts, drop hearts or reward their killer on death | false   |
+| Permission                      | Description                                                                                                                       | Default   |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `lifestealz.revive`             | Use revive items and revive beacons                                                                                               | Everyone  |
+| `lifestealz.bypassrevivelimit`  | Ignore the [revive limit](../guide/reviving#revive-limit) with `/lsz revive <player> bypass`                                      | Operators |
+| `lifestealz.item.<item id>`     | Use an item that has [`requirePermission`](../config/customitems#restrictions) turned on. `lifestealz.item.*` allows all of them. | Operators |
+| `lifestealz.maxhearts.<number>` | Sets the player's [heart limit](../guide/hearts#heart-limit)                                                                      | Nobody    |
+| `lifestealz.bypass`             | Protects the player's hearts. See [Bypass permission](../guide/protection#bypass-permission).                                     | Nobody    |
