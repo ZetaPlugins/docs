@@ -7,6 +7,7 @@ import Sidebar from '../components/Sidebar.astro';
 import Toc from '../components/Toc.astro';
 import Search from '../components/Search.astro';
 import type { Product } from '../lib/nav';
+import { markdownPath } from '../lib/llms';
 import { OG_HEIGHT, OG_WIDTH, ogImagePath } from '../lib/og';
 
 interface Props {
@@ -48,6 +49,7 @@ const ogImage = new URL(ogImagePath(currentId || 'index'), Astro.site);
         <meta name="twitter:title" content={pageTitle} />
         {description && <meta name="twitter:description" content={description} />}
         <meta name="twitter:image" content={ogImage} />
+        {currentId && <link rel="alternate" type="text/markdown" href={markdownPath(currentId)} />}
         <link rel="preload" href={interLatinUrl} as="font" type="font/woff2" crossorigin />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" />

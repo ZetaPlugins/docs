@@ -227,7 +227,7 @@ function restoreDirective(node) {
     return node.type === 'textDirective' ? out : [{ type: 'paragraph', children: out }];
 }
 
-function resolveLink(url, file) {
+export function resolveLink(url, file) {
     if (/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(url) || !file?.path) return url;
     const [, target, hash = ''] = url.match(/^([^#]*)(#.*)?$/);
     const fromDir = path.posix.dirname(path.relative(CONTENT_DIR, file.path).split(path.sep).join('/'));
